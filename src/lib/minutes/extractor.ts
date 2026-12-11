@@ -14,6 +14,8 @@ export const EXTRACTOR = {
   memoryBytes: 256 * 1024 * 1024,
   /** One public minutes file is about 101 MB. The next file in this set is 19.4 MB. */
   byteCap: 25 * 1024 * 1024,
+  /** Headroom for the one inaugural PDF allowed by hash. */
+  allowedByteCap: 120 * 1024 * 1024,
   /** The longest minutes file read so far is 146 pages. */
   pageCap: 200,
   timeoutMs: 60_000,
@@ -24,6 +26,20 @@ export function minutesPython() {
   const venv = path.join(process.cwd(), ".venv-minutes", "bin", "python");
   if (existsSync(venv)) return venv;
   return "python3";
+}
+
+/**
+ * The 30 October 2025 inaugural minutes are 101,272,935 bytes.
+ * sha256 4ad0cc528492366183c5237fc1f18ff38556666550780ccac7e958cac747cf24.
+ * Any other body over byteCap is still refused.
+ */
+export const BYTE_CAP_ALLOWLIST = new Set([
+  "4ad0cc528492366183c5237fc1f18ff38556666550780ccac7e958cac747cf24",
+]);
+
+export function byteCapFor(expectedSha256: string | null | undefined): number {
+  if (expectedSha256 && BYTE_CAP_ALLOWLIST.has(expectedSha256)) return EXTRACTOR.allowedByteCap;
+  return EXTRACTOR.byteCap;
 }
 
 export const POPPLER_NOTE =

@@ -1,7 +1,7 @@
 {
   "source": "wcc-minutes-pdf",
   "syncedAt": "2026-11-20T08:00:48.968Z",
-  "note": "Division blocks copied from public Wellington City Council minutes PDFs with pypdf 7.1.1. A block is stored only when For and Against counts match the printed majority. Absent, abstained, and not voting stay separate. Closed-session text is not stored. Names that are not in a division list are not stored. Poppler pdftotext without -layout yields 0 read blocks, so it is not used. A file over the byte cap is skipped and the previous reading is kept.",
+  "note": "Division blocks copied from public Wellington City Council minutes PDFs with pypdf 7.1.1. A block is stored only when For and Against counts match the printed majority. Absent, abstained, and not voting stay separate. Closed-session text is not stored. Names that are not in a division list are not stored. Poppler pdftotext without -layout yields 0 read blocks, so it is not used. A file over the byte cap is skipped unless its sha256 is the checked 30 October 2025 inaugural minutes.",
   "meetings": [
     {
       "date": "2026-11-12",
@@ -8840,7 +8840,7 @@
       "bytes": 101272935,
       "pages": 30,
       "chars": 17001,
-      "status": "skipped",
+      "status": "read",
       "closedSessionOmitted": false,
       "divisions": [
         {
@@ -8907,8 +8907,8 @@
       "extract": {
         "name": "pypdf",
         "version": "7.1.1",
-        "status": "skipped",
-        "reason": "over-byte-cap"
+        "status": "parsed",
+        "reason": null
       }
     }
   ],

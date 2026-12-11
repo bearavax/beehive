@@ -41,6 +41,7 @@ pid ${prefix}/nginx.pid;
 error_log ${prefix}/error.log;
 events { worker_connections 32; }
 http {
+  include /etc/nginx/mime.types;
   access_log off;
   client_body_temp_path ${prefix}/body;
   proxy_temp_path ${prefix}/proxy;
@@ -74,7 +75,13 @@ http {
       assert.equal(response.headers.get("x-content-type-options"), "nosniff", url);
       assert.equal(response.headers.get("access-control-allow-origin"), "*", url);
       assert.match(response.headers.get("cache-control") ?? "", /max-age=3600/, url);
+      assert.match(response.headers.get("content-type") ?? "", /application\/json/, url);
     }
+    const missing = await fetch(`http://127.0.0.1:${PORT}/api/v1/does-not-exist`);
+    const missingType = missing.headers.get("content-type") ?? "";
+    assert.equal(missing.status, 404);
+    assert.equal(missingType.includes("application/json"), false);
+    assert.equal(missing.headers.get("cache-control"), null);
   } finally {
     if (child.exitCode === null && child.signalCode === null) {
       child.kill("SIGTERM");

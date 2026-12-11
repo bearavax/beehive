@@ -49,17 +49,23 @@ Caddy:
 		Access-Control-Allow-Origin *
 		Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
 	}
-	@json path *.json
-	header @json Content-Type "application/json; charset=utf-8"
-	header @json Cache-Control "public, max-age=3600"
-	# The clean URL is what the client requested. Cache that response too,
-	# not only the rewritten *.json path.
-	@api path /api/v1 /api/v1/*
-	header @api Content-Type "application/json; charset=utf-8"
-	header @api Cache-Control "public, max-age=3600"
-	header @api X-Content-Type-Options nosniff
-	header @api Access-Control-Allow-Origin *
-	header @api Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+	# Cache and JSON type only when the file was found. A 404 stays plain text.
+	@api200 {
+		path /api/v1 /api/v1/*
+		status 200
+	}
+	header @api200 Content-Type "application/json; charset=utf-8"
+	header @api200 Cache-Control "public, max-age=3600"
+	header @api200 X-Content-Type-Options nosniff
+	header @api200 Access-Control-Allow-Origin *
+	header @api200 Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+	handle_errors {
+		@missing expression {http.error.status_code} == 404
+		handle @missing {
+			header Content-Type "text/plain; charset=utf-8"
+			respond "not found" 404
+		}
+	}
 	@index path /api/v1
 	rewrite @index /api/v1/index.json
 	@decisionVotes path_regexp dv ^/api/v1/decisions/([^/]+)/votes$
@@ -80,7 +86,14 @@ Caddy:
 
 nginx, in `deploy/mirror/nginx.conf`. CI starts this file. `break` keeps the rewrite inside the location. `last` searched the location again and turned `index.json` into `index.json.json`, which returned 500 for `/api/v1`, `/api/v1/decisions`, and `decisions.json`. A location that sets its own `add_header` does not inherit the server headers, so nosniff and CORS are repeated inside `location /api/v1`. The collection pattern is `^/api/v1/([^/.]+)$` so a path that already ends in `.json` is not rewritten.
 
+`$beehive_cache` is `public, max-age=3600` only when the status is 200, and empty otherwise, so a 404 is not cached. `default_type` is `text/plain`, so a missing path is not an empty JSON body.
+
 ```
+map $status $beehive_cache {
+	200 "public, max-age=3600";
+	default "";
+}
+
 server {
 	listen 127.0.0.1:18088;
 	root /var/www/beehive/out;
@@ -89,11 +102,11 @@ server {
 	add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
 
 	location /api/v1 {
-		default_type application/json;
+		default_type text/plain;
 		add_header X-Content-Type-Options nosniff always;
 		add_header Access-Control-Allow-Origin * always;
 		add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
-		add_header Cache-Control "public, max-age=3600" always;
+		add_header Cache-Control $beehive_cache always;
 
 		rewrite ^/api/v1$ /api/v1/index.json break;
 		rewrite ^/api/v1/decisions/([^/]+)/votes$ /api/v1/decisions/items/$1/votes.json break;

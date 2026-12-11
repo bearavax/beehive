@@ -30,6 +30,7 @@ export function MinutesRecord({ meetings }: { meetings: MemberMeeting[] }) {
     "For, against, abstained, absent, and not voting are copied only when the minutes use that list. Not recorded means this person was not named. Not read means the block could not be checked. No division recorded means the text had no standing-order division. Nothing is filled in from a missing name.",
   );
   const outsideTerm = phrase("A meeting outside the dates this person held office is left off the page. It is not a vote.");
+  const notFetched = phrase("This minutes file was not fetched. It is over the 25 MB cap, so the meeting is not shown as read.");
   const closedCopied = phrase("The closed session in these minutes was not copied.");
   const closedNone = phrase("No closed-session text was in the extract.");
   const clauseMissing = phrase("Clause heading not in the block");
@@ -67,10 +68,7 @@ export function MinutesRecord({ meetings }: { meetings: MemberMeeting[] }) {
             </h3>
             <p className="meta">
               {meeting.status === "skipped" ? (
-                <T
-                  en="This minutes file was not fetched. It is over the 25 MB cap, so the meeting is not shown as read."
-                  mi=""
-                />
+                <T en={notFetched.en} mi={notFetched.mi} />
               ) : meeting.closedSessionOmitted ? (
                 <T en={closedCopied.en} mi={closedCopied.mi} />
               ) : (

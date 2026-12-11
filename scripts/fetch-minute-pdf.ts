@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { EXTRACTOR, minutesPython } from "../src/lib/minutes/extractor.ts";
+import { EXTRACTOR, byteCapFor, minutesPython } from "../src/lib/minutes/extractor.ts";
 import { allowFeedUrl } from "../src/lib/safe-url.ts";
 
 const UA =
@@ -60,8 +60,9 @@ export async function fetchMinutePdf(input: {
   if (!response.ok || !response.body) {
     return { ok: false, url, sha256: null, bytes: 0, pages: null, reason: `http-${response.status}`, extractor: "pypdf", version };
   }
+  const cap = byteCapFor(input.expectedSha256);
   const declared = Number(response.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > EXTRACTOR.byteCap) {
+  if (Number.isFinite(declared) && declared > cap) {
     await response.body.cancel();
     return { ok: false, url, sha256: null, bytes: declared, pages: null, reason: "over-byte-cap", extractor: "pypdf", version };
   }
@@ -72,7 +73,7 @@ export async function fetchMinutePdf(input: {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > EXTRACTOR.byteCap) {
+    if (size > cap) {
       await reader.cancel();
       return { ok: false, url, sha256: null, bytes: size, pages: null, reason: "over-byte-cap", extractor: "pypdf", version };
     }

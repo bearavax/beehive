@@ -14,7 +14,7 @@ export const voteState: Record<MinuteVoteState, Phrase> = {
   "no-division": { en: "No division recorded", mi: "Kāore he wehenga i tuhia", review: true },
   "not-in-office": { en: "Not in office", mi: "", review: true },
   "term-uncertain": { en: "Day not in a public source", mi: "", review: true },
-  "not-fetched": { en: "Minutes file not fetched", mi: "", review: true },
+  "not-fetched": { en: "Minutes file not fetched", mi: "[te reo review needed]", review: true },
 };
 
 export const howNav: Phrase = { en: "How this works", mi: "Pēhea tēnei mahi", review: true };
@@ -54,8 +54,8 @@ export const minutesPhrases: Phrase[] = [
     review: true,
   },
   {
-    en: "The 30 October 2025 Council minutes file is about 101 MB, over the 25 MB cap, so it is not fetched. That meeting is not shown as read.",
-    mi: "",
+    en: "This minutes file was not fetched. It is over the 25 MB cap, so the meeting is not shown as read.",
+    mi: "[te reo review needed]",
     review: true,
   },
 ];
@@ -92,7 +92,7 @@ export const howParagraphs: { heading: string | null; headingMi: string; body: P
     heading: "Dates of office",
     headingMi: "",
     body: {
-      en: "Each since and until date is a day from a public source, named on the member. A month is not stretched to the 31st. Tony Randle's death is reported as the night of 8 or 9 August 2026, not one day, and the Council acknowledgement is dated 10 August 2026. Meetings from 8 August 2026 are left off his page. They are not marked Not recorded. Pouiwi were appointed on 30 October 2025 after that meeting's divisions, so their first day is 31 October 2025. The 30 October 2025 Council minutes are about 101 MB and are over the fetch cap, so that meeting is skipped rather than shown as read.",
+      en: "Each since and until date is a day from a public source, named on the member. A month is not stretched to the 31st. Tony Randle's death is reported as the night of 8 or 9 August 2026, not one day, and the Council acknowledgement is dated 10 August 2026. Meetings from 8 August 2026 are left off his page. They are not marked Not recorded. Pouiwi were appointed on 30 October 2025 after that meeting's divisions, so their first day is 31 October 2025. The 30 October 2025 Council minutes are about 101 MB. That one file is allowed by its checked sha256, so its two divisions are shown. Any other file over 25 MB is left off and is not shown as read. The Māori line on that notice is a placeholder until a person reviews it.",
       mi: "",
       review: true,
     },
