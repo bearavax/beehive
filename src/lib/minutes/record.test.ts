@@ -103,18 +103,20 @@ test("a partial month is not stretched to the 31st, and an unsourced day is not 
   for (const meeting of rows) assert.deepEqual(meeting.divisions.map((division) => division.state), ["not-in-office"]);
 });
 
-test("the oversized inaugural minutes are skipped, not shown as read", () => {
+test("the inaugural minutes are allowed by hash and their two divisions are shown", () => {
   const meeting = readings.meetings.find((item) => item.date === "2025-10-30" && item.bodyId === "te-kaunihera");
   assert.ok(meeting);
-  assert.equal(meeting.status, "skipped");
-  assert.equal(meeting.extract?.reason, "over-byte-cap");
+  assert.equal(meeting.sha256, "4ad0cc528492366183c5237fc1f18ff38556666550780ccac7e958cac747cf24");
+  assert.equal(meeting.status, "read");
+  assert.equal(meeting.extract?.status, "parsed");
+  assert.equal(meeting.divisions.filter((division) => division.read).length, 2);
   assert.deepEqual(
     meeting.divisions.map((division) => division.page),
     [9, 10],
   );
   const little = meetingsForMember(readings, "andrew-little", members).find((item) => item.date === "2025-10-30");
-  assert.equal(little?.status, "skipped");
-  assert.deepEqual(little?.divisions.map((division) => division.state), ["not-fetched"]);
+  assert.equal(little?.status, "read");
+  assert.deepEqual(little?.divisions.map((division) => division.state), ["for", "for"]);
 });
 
 test("a person who held office and was not named stays not recorded", () => {

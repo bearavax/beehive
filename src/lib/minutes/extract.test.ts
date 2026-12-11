@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { EXTRACTOR, minutesPython } from "@/lib/minutes/extractor";
+import { BYTE_CAP_ALLOWLIST, EXTRACTOR, byteCapFor, minutesPython } from "@/lib/minutes/extractor";
 import { parseMinutes } from "@/lib/minutes/parse";
 
 const fixtures = path.join(import.meta.dirname, "fixtures");
@@ -34,6 +34,14 @@ const pdfs = [
     read: 1,
   },
 ];
+
+test("only the checked inaugural hash may exceed the byte cap", () => {
+  const inaugural = "4ad0cc528492366183c5237fc1f18ff38556666550780ccac7e958cac747cf24";
+  assert.equal(BYTE_CAP_ALLOWLIST.has(inaugural), true);
+  assert.ok(byteCapFor(inaugural) >= 101_272_935);
+  assert.equal(byteCapFor("a".repeat(64)), EXTRACTOR.byteCap);
+  assert.equal(byteCapFor(null), EXTRACTOR.byteCap);
+});
 
 test("poppler text without layout yields no read block", () => {
   const parsed = parseMinutes(readFileSync(path.join(fixtures, "poppler-division.txt"), "utf8"));

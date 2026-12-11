@@ -1,0 +1,20 @@
+# From the repository root:
+#   export BEEHIVE_PEER_URL=https://peer.example/out/
+#   docker compose -f node/compose.yaml up --build
+# The process syncs once, then serves. It does not phone home.
+services:
+  beehive:
+    build:
+      context: ..
+      dockerfile: node/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      BEEHIVE_PEER_URL: ${BEEHIVE_PEER_URL:?set BEEHIVE_PEER_URL to an https export}
+      BEEHIVE_DATA: /var/lib/beehive
+    volumes:
+      - beehive-data:/var/lib/beehive
+    restart: unless-stopped
+
+volumes:
+  beehive-data:

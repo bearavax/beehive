@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A production build requires `NEXT_PUBLIC_SITE_URL`. The 30 October 2025 inaugural minutes are allowed by their checked sha256, so those two divisions are shown again. `npm run verify-export` checks the static export against `bundle-manifest.json`. A community node can fetch, verify, and serve that export.
 - Term dates are full days from a public source. A month is not extended to the 31st. Tony Randle's page leaves off meetings from 8 August 2026. 8 and 9 August are not marked Not recorded, because no source names one of those days. The minutes extractor is pypdf 7.1.1. The 30 October 2025 Council file stays over the size cap and is not shown as read.
 
 ### Changed

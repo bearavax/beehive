@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SITE_URL: "https://beehive.local"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -43,5 +44,6 @@ jobs:
       - run: npm test
       - run: npm run lint
       - run: npm run build
+      - run: npm run verify-export
       - run: npm run api:check
       - run: npm run scan:secrets
